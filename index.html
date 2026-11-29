@@ -407,6 +407,8 @@ body.horror-cut #hud,body.horror-cut #horrorHud,body.horror-cut #horrorTouch,bod
 .big-btn:active{transform:translateY(4px);box-shadow:0 2px 0 var(--red2)}
 .big-btn:disabled{background:#999;box-shadow:0 6px 0 #666;cursor:not-allowed;filter:none}
 .sub-btn{background:#e8d9c0;color:var(--ink);border:none;font-size:18px;padding:9px 22px;border-radius:12px;box-shadow:0 4px 0 #b99b72;margin:10px 4px 0}
+.gt-btn{background:#2d6cf6;color:#fff;box-shadow:0 4px 0 #1b4fc0;letter-spacing:.5px}
+.gt-btn:hover{background:#4a81f8}
 .logo{display:block;width:100%;max-width:520px;height:auto;margin:4px auto 6px}
 .sign{display:inline-block;background:var(--red);color:#fff;font-size:clamp(28px,6vw,46px);padding:6px 34px;border-radius:14px;border:5px solid #fff3dc;box-shadow:0 0 0 5px var(--red),0 10px 0 5px rgba(0,0,0,.3);margin:10px 0 16px;letter-spacing:2px}
 .sign sup{font-size:24px;color:var(--gold)}
@@ -1855,6 +1857,7 @@ function showTitle(){
       <div class="name-row">가게 이름 <input id="shopName" maxlength="8" value="${esc(best?.name || '할매국밥')}"></div>
       ${sav ? `<button class="big-btn" onclick="continueSaved()">📂 이어하기 — ${esc(sav.name)} · DAY ${sav.day} · ${fmt(sav.money)}</button><br><button class="sub-btn" onclick="startGame()">처음부터 하기 🔔</button>`
             : `<button class="big-btn" onclick="startGame()">장사 시작하기 🔔</button>`}
+      <br><button class="sub-btn gt-btn" onclick="goGametopia()">🏠 GAMETOPIA</button>
       <div class="howto">
         <div class="step"><b>1</b>🌅 <em>새벽시장</em>을 걸어 다니며 가판대에서 재료 사기</div>
         <div class="step"><b>2</b>🔪 <em>고기 썰어 냉장고에</em> · <em>콩나물 씻고 다듬기</em> · <em>뼈 씻고 육수·매운 육수 끓이기</em></div>
@@ -8891,6 +8894,7 @@ function togglePause(){
         <h2>⏸ 일시정지</h2>
         <div class="keys-help" style="font-size:16px">${PAUSE_KEYS[W.mode] || '⌨️ Esc 또는 P로 일시정지'}</div>
         <button class="big-btn" onclick="togglePause()">계속하기 ▶</button><br>
+        <button class="sub-btn gt-btn" onclick="goGametopia()">🏠 GAMETOPIA</button>
         <button class="sub-btn" onclick="pauseQuit()">🚪 게임 종료</button>
       </div>`);
     else hideOverlay();
@@ -8918,6 +8922,7 @@ function togglePause(){
         <div class="keys-help" style="font-size:16px">${keys}</div>
         <button class="big-btn" onclick="togglePause()">계속하기 ▶</button><br>
         ${timeLeft <= 0 && waiting ? `<button class="sub-btn" onclick="${closeFn}">🙇 남은 손님께 사과하고 마감 (평판이 조금 깎여요)</button><br>` : ''}
+        <button class="sub-btn gt-btn" onclick="goGametopia()">🏠 GAMETOPIA</button>
         <button class="sub-btn" onclick="pauseQuit()">🚪 게임 종료</button>
       </div>`);
   } else hideOverlay();
@@ -8936,6 +8941,16 @@ function closeEarly(){
 
 // ================= 오버레이 / 이펙트 =================
 // ---- 게임 종료 (진행은 그날 아침 기준으로 저장돼 있어요) ----
+// ---- GAMETOPIA 포털로 돌아가기 ----
+// 포털이 게임을 iframe 안에 품고 있을 땐 보안상 top.location 으로 나갈 수 없어서, 포털에 닫아 달라고 알려요.
+const GAMETOPIA_URL = 'https://tribe-gametopia.vercel.app/', GAMETOPIA_ORIGIN = 'https://tribe-gametopia.vercel.app';
+function goGametopia(){
+  if (window.top !== window.self){
+    try { parent.postMessage({ type: 'gametopia:close' }, GAMETOPIA_ORIGIN); } catch(e){}
+    // 포털이 이 신호를 아직 안 받는다면 창이 그대로 남아요 → 그때만 새 탭으로 열어 줘요
+    setTimeout(() => { try { window.open(GAMETOPIA_URL, '_blank', 'noopener'); } catch(e){} }, 800);
+  } else location.href = GAMETOPIA_URL;
+}
 function pauseQuit(){ hideOverlay(); quitGame(true); }          // 일시정지 메뉴에서 종료
 function backToPause(){
   if (!G) return;
